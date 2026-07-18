@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: furniture_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-furniture}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-furniture_secret}
+      POSTGRES_DB: ${DB_NAME:-furniture_store}
+    ports:
+      - '${DB_PORT:-5432}:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USERNAME:-furniture} -d ${DB_NAME:-furniture_store}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: furniture_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      # Inside the Compose network the DB is reached by service name on the
+      # container-internal port (5432), regardless of the published host port.
+      DB_HOST: postgres
+      DB_PORT: 5432
+      RUN_SEED: ${RUN_SEED:-true}
+    ports:
+      - '${APP_PORT:-3000}:3000'
+
+volumes:
+  postgres_data:
