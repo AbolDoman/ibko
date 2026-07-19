@@ -19,11 +19,7 @@ export class PaymentsService {
     this.currency = configService.getOrThrow<AppConfig>('app').defaultCurrency;
   }
 
-  /**
-   * Records the result of a simulated payment and advances the order's payment
-   * lifecycle. Runs in a transaction with the order row locked so two callers
-   * cannot both mark the same order as paid.
-   */
+  // Order row is locked so two callers can't both mark it paid.
   async recordResult(dto: CreatePaymentDto) {
     return this.dataSource.transaction(async (manager) => {
       const order = await manager.findOne(Order, {

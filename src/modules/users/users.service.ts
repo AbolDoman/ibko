@@ -10,11 +10,8 @@ export class UsersService {
     private readonly userRepository: Repository<User>,
   ) {}
 
-  /**
-   * Resolves the "current" customer. Full authentication is out of scope, so we
-   * use the seeded fixed user. Isolating this behind a method means swapping in
-   * real auth later touches only this call site.
-   */
+  // No auth in scope: return the seeded fixed user. Real auth would replace
+  // only this method.
   async getCurrentUser(): Promise<User> {
     const user = await this.userRepository.findOne({ where: {}, order: { id: 'ASC' } });
     if (!user) {

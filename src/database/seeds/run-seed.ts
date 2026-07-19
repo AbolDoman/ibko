@@ -2,11 +2,7 @@ import { Logger } from '@nestjs/common';
 import dataSource from '../data-source';
 import { DatabaseSeeder } from './seeder';
 
-/**
- * Standalone entry point for `npm run seed`. Initialises the shared DataSource,
- * runs the seeder and exits with a non-zero code on failure so CI/Docker can
- * detect a broken seed.
- */
+// Entry point for `npm run seed`.
 async function bootstrap() {
   const logger = new Logger('Seed');
   await dataSource.initialize();

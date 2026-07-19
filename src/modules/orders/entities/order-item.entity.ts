@@ -5,12 +5,7 @@ import { DecimalTransformer } from 'src/common/transformers/decimal.transformer'
 import { ProductVariant } from 'src/modules/products/entities/product-variant.entity';
 import { Order } from './order.entity';
 
-/**
- * A single line in an order. `unitPrice` captures the variant price at the
- * moment of purchase (spec: "price of each item at purchase time"), decoupling
- * the order from later catalogue price changes. `lineTotal` = unitPrice * qty is
- * stored to keep the order self-describing.
- */
+// unitPrice = variant price at purchase time; lineTotal = unitPrice * quantity.
 @Entity('order_items')
 export class OrderItem extends BaseEntity {
   @Column({ name: 'order_id' })
@@ -27,7 +22,7 @@ export class OrderItem extends BaseEntity {
   @JoinColumn({ name: 'variant_id' })
   variant: ProductVariant;
 
-  /** Denormalised snapshots so an item reads correctly without extra joins. */
+  // snapshots so a line reads without joining product/variant
   @Column({ name: 'product_name', length: 200 })
   productName: string;
 

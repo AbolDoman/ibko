@@ -6,11 +6,8 @@ import { AppModule } from 'src/app.module';
 import { DatabaseSeeder } from 'src/database/seeds/seeder';
 import { HttpExceptionFilter } from 'src/common/filters/http-exception.filter';
 
-/**
- * Full-stack flow test. Requires a reachable PostgreSQL (see README:
- * `docker compose up -d postgres` then `npm run test:e2e`). It migrates and
- * seeds a fresh schema, then drives the real HTTP endpoints end to end.
- */
+// Needs a reachable Postgres: `docker compose up -d postgres` then
+// `npm run test:e2e`. Migrates + seeds a fresh schema and hits the real API.
 describe('Products & checkout (e2e)', () => {
   let app: INestApplication;
   let dataSource: DataSource;

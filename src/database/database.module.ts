@@ -4,12 +4,6 @@ import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { DatabaseConfig } from 'src/config/configuration';
 import { dataSourceOptions } from './data-source';
 
-/**
- * Wires TypeORM into Nest using validated config. Connection options are shared
- * with the CLI `DataSource` (see `data-source.ts`); here we only override the
- * values that legitimately differ between the runtime and the CLI (host/creds
- * come from `ConfigService`, everything structural stays identical).
- */
 @Module({
   imports: [
     TypeOrmModule.forRootAsync({

@@ -8,12 +8,8 @@ import { UsersService } from 'src/modules/users/users.service';
 import { OrdersService } from './orders.service';
 import { OrderStatus, PaymentStatus } from './entities/order.entity';
 
-/**
- * These tests exercise the checkout orchestration directly by driving the
- * service against a fake EntityManager. This isolates the business rules
- * (validation, stock control, total calculation) from Postgres while still
- * covering the exact code path used in production.
- */
+// Drives the service against a fake EntityManager so the checkout rules
+// (validation, stock, totals) are tested without a real database.
 
 interface FakeVariant {
   id: number;

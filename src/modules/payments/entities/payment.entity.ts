@@ -9,11 +9,7 @@ export enum PaymentResult {
   FAILED = 'failed',
 }
 
-/**
- * Record of a (simulated) payment attempt against an order. There is no real
- * gateway per the spec; this table captures the result the client reports back
- * so the order's payment lifecycle is auditable.
- */
+// Simulated payment attempt. No real gateway; we store the reported result.
 @Entity('payments')
 export class Payment extends BaseEntity {
   @Index({ unique: true })

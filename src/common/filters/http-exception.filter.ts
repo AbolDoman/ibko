@@ -8,12 +8,8 @@ import {
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 
-/**
- * Normalises every error into one predictable JSON envelope so API consumers
- * never have to branch on Nest's default shapes. Unexpected (non-HTTP) errors
- * are logged with their stack and reported as a generic 500 — internals are
- * never leaked to the client.
- */
+// One JSON error shape for the whole API. Unknown errors are logged with their
+// stack and returned as a generic 500 without leaking internals.
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(HttpExceptionFilter.name);

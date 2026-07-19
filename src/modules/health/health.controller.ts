@@ -3,10 +3,6 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 
-/**
- * Liveness/readiness probe. Verifies the process is up and the database is
- * reachable — enough for Docker/Compose health checks and load balancers.
- */
 @ApiTags('health')
 @Controller('health')
 export class HealthController {

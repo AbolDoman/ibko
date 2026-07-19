@@ -4,11 +4,6 @@ import { Category } from 'src/modules/categories/entities/category.entity';
 import { ProductVariant } from './product-variant.entity';
 import { ProductMedia } from './product-media.entity';
 
-/**
- * A catalogue product (e.g. the "Verona" sofa). A product is the marketing-level
- * item; the actual sellable units with SKU/price/stock are its
- * {@link ProductVariant}s.
- */
 @Entity('products')
 export class Product extends BaseEntity {
   @Column({ length: 200 })

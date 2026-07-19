@@ -3,10 +3,6 @@ import { Product } from './entities/product.entity';
 import { MediaType } from './entities/product-media.entity';
 import { toProductDetail, toProductListItem } from './products.presenter';
 
-/**
- * The presenter owns money serialisation and the "active variants only" rules
- * that shape every product response, so it is worth testing in isolation.
- */
 function buildProduct(): Product {
   return {
     id: 1,

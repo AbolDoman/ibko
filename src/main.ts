@@ -13,7 +13,6 @@ async function bootstrap() {
 
   app.setGlobalPrefix(appConfig.apiPrefix);
 
-  // One place that decides how untrusted input is handled for the whole app.
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

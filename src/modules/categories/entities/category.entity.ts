@@ -2,13 +2,7 @@ import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm
 import { BaseEntity } from 'src/common/entities/base.entity';
 import { Product } from 'src/modules/products/entities/product.entity';
 
-/**
- * Product category (e.g. sofa, table, chair, lighting).
- *
- * Modeled as an adjacency list (`parent`/`children`) so the catalogue can grow
- * into a nested tree later without a schema change, while remaining a flat list
- * for the current dataset.
- */
+// Adjacency list (parent/children) so categories can become a tree later.
 @Entity('categories')
 export class Category extends BaseEntity {
   @Column({ length: 120 })

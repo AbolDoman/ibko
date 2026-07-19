@@ -9,15 +9,8 @@ export type ProductSortField = (typeof PRODUCT_SORT_FIELDS)[number];
 export const SORT_ORDERS = ['asc', 'desc'] as const;
 export type SortOrder = (typeof SORT_ORDERS)[number];
 
-/**
- * Known, validated filters for the product listing.
- *
- * Query-string names are kept snake_case to match the API contract in the spec
- * exactly (`min_price`, `max_price`, ...). Dynamic attribute filters such as
- * `?color=green` are NOT declared here — they are captured separately via the
- * `@AttributeFilters()` decorator so that adding a new attribute never requires
- * touching this DTO.
- */
+// snake_case names to match the spec's query contract. Dynamic attribute
+// filters (?color=green) are handled by the AttributeFilters decorator, not here.
 export class ProductQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ description: 'Category slug, e.g. "sofa"' })
   @IsString()

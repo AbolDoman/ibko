@@ -2,10 +2,6 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { ArrayMinSize, IsArray, IsInt, Min, ValidateNested } from 'class-validator';
 
-/**
- * A single requested line. Field name `variant_id` matches the API contract in
- * the spec verbatim.
- */
 export class CreateOrderItemDto {
   @ApiProperty({ example: 12, description: 'Id of the product variant to order' })
   @IsInt()

@@ -1,7 +1,3 @@
-/**
- * Typed application configuration, grouped by concern. Consumed through
- * `ConfigService` so no part of the codebase reads `process.env` directly.
- */
 export interface AppConfig {
   env: string;
   port: number;

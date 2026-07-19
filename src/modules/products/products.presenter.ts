@@ -3,11 +3,7 @@ import { Product } from './entities/product.entity';
 import { ProductVariant } from './entities/product-variant.entity';
 import { ProductMedia } from './entities/product-media.entity';
 
-/**
- * Pure mapping functions from entities to API response shapes. Keeping this out
- * of the service keeps the service focused on data access and business rules,
- * and keeps money serialisation (Decimal -> fixed string) in exactly one place.
- */
+// Entity -> API response mapping. Also the single place money gets serialised.
 
 function mapMedia(media: ProductMedia[]) {
   return [...media]

@@ -23,7 +23,7 @@ ValidationPipe (class-validator)         HttpExceptionFilter (uniform errors)
 - **DTOs** validate and document input; the `ValidationPipe` is global.
 - A global **exception filter** normalises every error into one JSON envelope.
 
-## Entity–relationship diagram
+## Entity-relationship diagram
 
 ```mermaid
 erDiagram
@@ -141,4 +141,4 @@ Every error leaves the app as:
 Business rules map to precise status codes: `400` (payload validation),
 `404` (missing order/product), `409` (stock conflict, already-paid),
 `422` (unknown/inactive variant). Unexpected errors are logged with a stack and
-returned as a generic `500` — internals are never leaked.
+returned as a generic `500` - internals are never leaked.

@@ -16,11 +16,8 @@ import { AttributeValue } from 'src/modules/attributes/entities/attribute-value.
 import { Product } from './product.entity';
 import { ProductMedia } from './product-media.entity';
 
-/**
- * A single sellable unit of a product — a specific combination of attribute
- * values (e.g. Verona / green / velvet / 3-seat) with its own SKU, price and
- * stock. Orders always reference a variant, never a bare product.
- */
+// A sellable unit: one combination of attribute values with its own SKU,
+// price and stock. Orders reference variants, not products.
 @Entity('product_variants')
 @Check('chk_variant_price_non_negative', '"price" >= 0')
 @Check('chk_variant_stock_non_negative', '"stock" >= 0')

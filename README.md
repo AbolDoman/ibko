@@ -5,7 +5,7 @@ store, built with **NestJS + TypeScript + PostgreSQL + TypeORM**.
 
 The domain centres on products that come in multiple sellable **variants**
 (e.g. the *Verona* sofa in *green / velvet / 3-seat*), each with its own SKU,
-price and stock. Product characteristics (colour, material, size, …) are fully
+price and stock. Product characteristics (colour, material, size, ...) are fully
 **dynamic** so new ones can be added as data, never as new columns.
 
 ---
@@ -91,11 +91,11 @@ can never drift from what the app expects.
 npm run seed
 ```
 
-The seed ([`src/database/seeds`](src/database/seeds)) is idempotent — it
+The seed ([`src/database/seeds`](src/database/seeds)) is idempotent - it
 truncates and reloads inside one transaction, always producing the same ids.
 It creates:
 
-- 1 fixed customer (orders are attached to it — see [Assumptions](#assumptions))
+- 1 fixed customer (orders are attached to it - see [Assumptions](#assumptions))
 - 4 categories (`sofa`, `table`, `chair`, `lighting`)
 - 3 dynamic attributes (`color`, `material`, `size`) with their values
 - 5 products / 10 variants, with sample image & video **URLs**
@@ -107,8 +107,8 @@ It creates:
 ## Running the tests
 
 ```bash
-npm test           # unit tests — no database required
-npm run test:e2e   # full HTTP flow — needs a running Postgres
+npm test           # unit tests - no database required
+npm run test:e2e   # full HTTP flow - needs a running Postgres
 npm run test:cov   # unit tests + coverage
 ```
 
@@ -154,7 +154,7 @@ GET /api/products?category=sofa&color=green&min_price=1000&max_price=20000000&in
 | `order`            | `asc` or `desc` (default `desc`)                              |
 | **any other key**  | Treated as a **dynamic attribute filter**, e.g. `color=green`, `material=velvet` |
 
-Price / stock / attribute filters are evaluated **against the same variant** —
+Price / stock / attribute filters are evaluated **against the same variant** -
 `?color=green&material=velvet&in_stock=true` returns products that have a single
 sellable variant which is green *and* velvet *and* in stock.
 
@@ -231,17 +231,17 @@ Highlights (full DDL in
 [`src/database/migrations`](src/database/migrations), rationale in
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)):
 
-- **Products vs. variants** — a product is the catalogue item; a *variant* is the
+- **Products vs. variants** - a product is the catalogue item; a *variant* is the
   actual sellable unit with SKU, price and stock. Orders reference variants.
-- **Dynamic attributes (EAV)** — `attributes` + `attribute_values`, linked to
+- **Dynamic attributes (EAV)** - `attributes` + `attribute_values`, linked to
   variants through `variant_attribute_values`. Adding *brand*, *style*, *width*,
-  … is inserting rows, not altering `products`.
-- **Money** — `numeric(14,2)` columns, mapped to `decimal.js` in code. Money
+  ... is inserting rows, not altering `products`.
+- **Money** - `numeric(14,2)` columns, mapped to `decimal.js` in code. Money
   never touches a JS `number`.
-- **Order snapshots** — `order_items` store `unit_price`, `product_name` and
+- **Order snapshots** - `order_items` store `unit_price`, `product_name` and
   `sku` at purchase time so historical orders are immune to later catalogue
   changes.
-- **Invariants in the database** — CHECK constraints for non-negative
+- **Invariants in the database** - CHECK constraints for non-negative
   price/stock and "media has exactly one owner"; foreign keys with intentional
   `ON DELETE` behaviour; unique indexes on every natural key (slug, SKU,
   order number, transaction id).
@@ -254,21 +254,21 @@ Highlights (full DDL in
 the box (DI, modules, pipes, guards, interceptors), which keeps a growing
 codebase organised without hand-rolling a framework. Its first-class
 `class-validator` integration makes request validation declarative, and
-`@nestjs/swagger` produces the OpenAPI docs from the same DTOs — no drift
+`@nestjs/swagger` produces the OpenAPI docs from the same DTOs - no drift
 between code and docs. It is also the framework I'm most fluent in, which
-matters for a 6–8 hour exercise.
+matters for a 6-8 hour exercise.
 
 **TypeORM** is the idiomatic ORM in the Nest ecosystem. Two properties made it
 the right fit here specifically:
 
-- **First-class migrations** — the spec requires migrations in the repo; TypeORM
+- **First-class migrations** - the spec requires migrations in the repo; TypeORM
   supports hand-written, reviewable migrations sharing the app's connection.
-- **A real query builder** — the dynamic-attribute filter needs SQL composed at
+- **A real query builder** - the dynamic-attribute filter needs SQL composed at
   runtime (a correlated `EXISTS` per attribute). TypeORM's query builder
   expresses this cleanly; a schema-first ORM would fight it.
 
 **PostgreSQL** was mandated, and it is a great match: `numeric` for exact money,
-native `enum` types, rich indexing, and `SELECT … FOR UPDATE` for the
+native `enum` types, rich indexing, and `SELECT ... FOR UPDATE` for the
 row-level locking the checkout relies on.
 
 `decimal.js` is used for all money arithmetic to avoid binary-float rounding
@@ -283,9 +283,9 @@ A fuller comparison (incl. Prisma) is in [`docs/DECISIONS.md`](docs/DECISIONS.md
 
 - **Ordering is atomic and safe under concurrency.** The whole checkout runs in
   one transaction; each variant row is locked `FOR UPDATE` and processed in a
-  deterministic id order to avoid deadlocks. Stock cannot go negative — enforced
+  deterministic id order to avoid deadlocks. Stock cannot go negative - enforced
   both in code and by a CHECK constraint.
-- **Reservation model** — stock is decremented when the order is placed, not at
+- **Reservation model** - stock is decremented when the order is placed, not at
   payment. Simpler and correct for this scope; a real system would use a
   time-boxed reservation (see [scaling](#what-i-would-change-to-scale)).
 - **Filtering happens at the variant level via `EXISTS`**, so products are never
@@ -304,7 +304,7 @@ A fuller comparison (incl. Prisma) is in [`docs/DECISIONS.md`](docs/DECISIONS.md
   auth is a drop-in later.
 - **No real payment gateway.** `POST /api/payments` records the result the
   caller reports and transitions the order accordingly.
-- **Media is URL-only** — no real file upload, as allowed by the spec.
+- **Media is URL-only** - no real file upload, as allowed by the spec.
 - **Attribute values double as filter keys**, so they are stored in English
   lowercase (`green`, `velvet`) while attribute display names are in Persian.
   A production system would store localised labels separately.
@@ -319,10 +319,10 @@ Deliberately **not** implemented (out of scope per the spec): frontend, admin
 panel, real payment gateway, real media upload, shipping, discount codes, full
 authentication, microservices, and real deployment.
 
-Trimmed to respect the 6–8 hour budget (all additive, none blocking):
+Trimmed to respect the 6-8 hour budget (all additive, none blocking):
 
 - No admin write endpoints for catalogue management (data comes from the seed).
-- A failed payment does not auto-restock the reserved items — it is left
+- A failed payment does not auto-restock the reserved items - it is left
   `pending` for a retry; releasing stock would be the next step.
 - Cursor-based pagination and full-text search were left out in favour of the
   offset pagination the spec asks for.
@@ -332,19 +332,19 @@ Trimmed to respect the 6–8 hour budget (all additive, none blocking):
 
 ## What I would change to scale
 
-- **Reservation with TTL** — move from "decrement on placement" to a reservation
+- **Reservation with TTL** - move from "decrement on placement" to a reservation
   that expires if payment doesn't complete, with a background job releasing
   stock. Prevents inventory being locked by abandoned carts.
-- **Read/write split & caching** — the product listing is read-heavy; a
+- **Read/write split & caching** - the product listing is read-heavy; a
   short-TTL cache (Redis) and a materialised "min variant price" column would cut
   the correlated sub-queries under load.
 - **Keyset (cursor) pagination** for deep pages, which offset pagination handles
   poorly at scale.
 - **UUID or ULID keys** to avoid enumerable ids and ease sharding/multi-region;
   the `BaseEntity` abstraction localises that change.
-- **Outbox pattern for payments** — emit domain events (`OrderPaid`) reliably to
+- **Outbox pattern for payments** - emit domain events (`OrderPaid`) reliably to
   downstream consumers (invoicing, notifications) instead of inline side effects.
 - **Per-locale attribute labels** and an attribute *type* system (enum, number,
   boolean) to power richer, validated filters.
-- **Observability** — structured logging, request tracing and metrics, plus a
+- **Observability** - structured logging, request tracing and metrics, plus a
   proper `/health` readiness split for orchestration.

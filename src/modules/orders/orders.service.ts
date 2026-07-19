@@ -30,15 +30,6 @@ export class OrdersService {
     this.currency = configService.getOrThrow<AppConfig>('app').defaultCurrency;
   }
 
-  /**
-   * Places an order atomically. The whole thing runs in a single transaction so
-   * that stock checks, stock decrements and order creation either all succeed or
-   * all roll back — no partially-applied orders, no oversell.
-   *
-   * Each variant row is locked FOR UPDATE (pessimistic write) and the variants
-   * are processed in a deterministic id order to avoid deadlocks between
-   * concurrent checkouts touching the same items.
-   */
   async create(dto: CreateOrderDto) {
     const user = await this.usersService.getCurrentUser();
     const requestedQuantities = this.aggregateQuantities(dto);
@@ -46,6 +37,8 @@ export class OrdersService {
     const order = await this.dataSource.transaction(async (manager) => {
       const items: OrderItem[] = [];
 
+      // Lock variants in ascending id order to avoid deadlocks between
+      // concurrent checkouts touching the same items.
       for (const variantId of [...requestedQuantities.keys()].sort((a, b) => a - b)) {
         const quantity = requestedQuantities.get(variantId)!;
         const item = await this.reserveVariant(manager, variantId, quantity);
@@ -80,10 +73,7 @@ export class OrdersService {
     return toOrderDetail(order, this.currency);
   }
 
-  /**
-   * Locks a single variant, validates it, decrements its stock and returns the
-   * corresponding order line. Must be called inside a transaction.
-   */
+  // Locks the variant, validates it and decrements stock. Transaction-only.
   private async reserveVariant(
     manager: EntityManager,
     variantId: number,
@@ -127,7 +117,7 @@ export class OrdersService {
     });
   }
 
-  /** Collapses duplicate variant lines into a single summed quantity. */
+  // Collapse duplicate variant lines into one summed quantity.
   private aggregateQuantities(dto: CreateOrderDto): Map<number, number> {
     const quantities = new Map<number, number>();
     for (const item of dto.items) {

@@ -4,20 +4,20 @@ This document records the notable choices made building the API, the
 alternatives considered, and why the chosen option won. It is meant to support
 the technical discussion after delivery.
 
-## 1. Framework — NestJS
+## 1. Framework - NestJS
 
 **Chosen:** NestJS (TypeScript).
 
 **Alternatives considered:** Express/Fastify by hand, AdonisJS.
 
-**Why:** NestJS provides structure that pays off as the codebase grows —
-dependency injection, modules, pipes, filters — without hand-building a
+**Why:** NestJS provides structure that pays off as the codebase grows -
+dependency injection, modules, pipes, filters - without hand-building a
 framework. Request validation is declarative via `class-validator`, and Swagger
 is generated from the same DTOs, so docs never drift from code. A bare
 Express app would mean reinventing all of this; the trade-off is a slightly
 heavier runtime, which is irrelevant for this domain.
 
-## 2. ORM — TypeORM vs Prisma
+## 2. ORM - TypeORM vs Prisma
 
 **Chosen:** TypeORM.
 
@@ -33,21 +33,21 @@ TypeORM for *this* task:
    definition.
 
 **Trade-off accepted:** TypeORM's types are weaker than Prisma's, and its
-`numeric` columns surface as strings — handled deliberately with a `Decimal`
+`numeric` columns surface as strings - handled deliberately with a `Decimal`
 transformer.
 
-## 3. Money representation — `numeric` + decimal.js
+## 3. Money representation - `numeric` + decimal.js
 
 **Chosen:** PostgreSQL `numeric(14,2)`, mapped to `decimal.js` in code, serialised
 as fixed-scale strings in responses.
 
-**Alternatives:** floating-point (`float8`/JS `number`) — rejected outright,
+**Alternatives:** floating-point (`float8`/JS `number`) - rejected outright,
 `0.1 + 0.2 !== 0.3` is unacceptable for money. Integer minor units (store Rial as
-`bigint`) — valid and slightly faster, but adds scale bookkeeping everywhere and
+`bigint`) - valid and slightly faster, but adds scale bookkeeping everywhere and
 Iranian prices are whole amounts anyway. `numeric` + `decimal.js` keeps the
 domain readable and currency-agnostic while staying exact.
 
-## 4. Primary keys — integer identity
+## 4. Primary keys - integer identity
 
 **Chosen:** auto-increment `integer`.
 
@@ -57,19 +57,19 @@ domain readable and currency-agnostic while staying exact.
 **Trade-off:** integer ids are enumerable and awkward to shard. The `BaseEntity`
 abstraction means switching to UUID/ULID later touches one file plus a migration.
 
-## 5. Dynamic attributes — EAV (Attribute / AttributeValue)
+## 5. Dynamic attributes - EAV (Attribute / AttributeValue)
 
-**Chosen:** an Entity–Attribute–Value model: `attributes` +
+**Chosen:** an Entity-Attribute-Value model: `attributes` +
 `attribute_values`, linked to variants by a join table.
 
 **Alternatives:** a JSONB column on the product/variant. JSONB is flexible but
 weaker for constrained, indexable, shared vocabularies ("show me every distinct
 colour") and referential integrity. The spec explicitly wants new attributes
-(brand, style, width…) *without* schema changes and expects to filter on them,
+(brand, style, width...) *without* schema changes and expects to filter on them,
 which is exactly what EAV with proper indexes gives. JSONB remains a reasonable
 alternative and is noted for discussion.
 
-## 6. Order stock control — transaction + pessimistic lock
+## 6. Order stock control - transaction + pessimistic lock
 
 **Chosen:** a single transaction that locks each variant row `FOR UPDATE`,
 validates, decrements stock, and writes the order + items atomically. Variants
@@ -80,7 +80,7 @@ checkouts. A CHECK constraint (`stock >= 0`) is the last line of defence.
 Lower contention cost, but pessimistic locking is simpler to reason about and
 correct for the expected low-contention volume here.
 
-## 7. Stock timing — reserve on placement
+## 7. Stock timing - reserve on placement
 
 **Chosen:** decrement stock when the order is created (reservation model),
 before payment.
@@ -88,12 +88,12 @@ before payment.
 **Trade-off:** an abandoned/unpaid order holds stock. Documented in the README
 as the first thing I'd change for scale (reservation with TTL + release job).
 
-## 8. Schema management — migrations only, never `synchronize`
+## 8. Schema management - migrations only, never `synchronize`
 
 `synchronize` is `false` in every environment. The schema is owned by explicit
 migrations so production data is never at the mercy of entity-diffing.
 
-## 9. Configuration — validated at boot (Joi)
+## 9. Configuration - validated at boot (Joi)
 
 Environment variables are validated by a Joi schema at startup. Misconfiguration
 fails immediately with a clear message rather than surfacing as a confusing

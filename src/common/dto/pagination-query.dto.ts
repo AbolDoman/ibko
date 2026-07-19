@@ -2,11 +2,6 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
 
-/**
- * Base offset pagination inputs. Kept small and reusable so every list endpoint
- * exposes the same contract. `limit` is capped to protect the database from
- * pathological page sizes.
- */
 export class PaginationQueryDto {
   @ApiPropertyOptional({ minimum: 1, default: 1, description: 'Page number (1-based)' })
   @Type(() => Number)

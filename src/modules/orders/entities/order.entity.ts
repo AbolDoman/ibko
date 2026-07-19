@@ -17,11 +17,7 @@ export enum PaymentStatus {
   FAILED = 'failed',
 }
 
-/**
- * A customer order. `totalAmount` is a snapshot computed at checkout from the
- * item line totals; it is intentionally not recomputed on read so historical
- * orders stay accurate even if variant prices later change.
- */
+// totalAmount is a checkout-time snapshot, never recomputed on read.
 @Entity('orders')
 export class Order extends BaseEntity {
   @Index({ unique: true })

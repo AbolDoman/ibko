@@ -1,13 +1,7 @@
 import { MediaType } from 'src/modules/products/entities/product-media.entity';
 
-/**
- * Declarative seed dataset. Kept separate from the seeding logic so the sample
- * catalogue is easy to read and extend without touching persistence code.
- *
- * Attribute values are stored in English lowercase because they double as the
- * machine-readable filter keys used by the products API (e.g. `?color=green`).
- * Attribute display names are in Persian, matching the store's domain.
- */
+// Attribute values are English lowercase because they're also the filter keys
+// (?color=green). Attribute display names are Persian.
 
 export interface AttributeSeed {
   code: string;
@@ -109,7 +103,7 @@ export const SEED_PRODUCTS: ProductSeed[] = [
         ],
       },
       {
-        // Deliberately out of stock — required by the spec's sample data.
+        // out of stock on purpose (spec asks for one)
         sku: 'VER-GRN-VLV-2S',
         price: '14900000.00',
         stock: 0,
@@ -232,7 +226,7 @@ export const SEED_PRODUCTS: ProductSeed[] = [
         ],
       },
       {
-        // Inactive variant — exercises the "only active variants" listing rule.
+        // inactive, to test the active-only listing rule
         sku: 'ARI-CRM-LIN',
         price: '4100000.00',
         stock: 6,

@@ -2,11 +2,6 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsInt, IsOptional, IsString, Min } from 'class-validator';
 import { PaymentResult } from '../entities/payment.entity';
 
-/**
- * Reports the outcome of a simulated payment. There is no real gateway; the
- * client (or a test) tells us whether the "payment" succeeded or failed and we
- * transition the order accordingly.
- */
 export class CreatePaymentDto {
   @ApiProperty({ example: 1, description: 'Id of the order being paid' })
   @IsInt()

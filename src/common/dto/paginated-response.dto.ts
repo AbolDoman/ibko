@@ -17,10 +17,6 @@ export class PaginationMeta {
   currentPage: number;
 }
 
-/**
- * Uniform envelope for every paginated list. Generic over the item type so
- * Swagger can document the concrete shape per endpoint.
- */
 export class PaginatedResponse<T> {
   data: T[];
   meta: PaginationMeta;

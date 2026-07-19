@@ -10,11 +10,8 @@ import { ProductVariant } from 'src/modules/products/entities/product-variant.en
 import { ProductMedia } from 'src/modules/products/entities/product-media.entity';
 import { MediaSeed, SEED_ATTRIBUTES, SEED_CATEGORIES, SEED_PRODUCTS, SEED_USER } from './seed-data';
 
-/**
- * Loads the sample dataset. The whole thing runs in one transaction and starts
- * by truncating catalogue tables, so running it repeatedly is safe and always
- * yields the same deterministic ids (handy for the README examples and tests).
- */
+// Runs in one transaction and truncates first, so it's safe to re-run and
+// always produces the same ids.
 export class DatabaseSeeder {
   private readonly logger = new Logger(DatabaseSeeder.name);
 
@@ -35,7 +32,6 @@ export class DatabaseSeeder {
     );
   }
 
-  /** Wipes catalogue/order data and resets identity sequences. */
   private async reset(manager: EntityManager): Promise<void> {
     await manager.query(`
       TRUNCATE TABLE
@@ -55,7 +51,7 @@ export class DatabaseSeeder {
     return bySlug;
   }
 
-  /** Returns a lookup keyed by `${attributeCode}:${value}`. */
+  // keyed by `${attributeCode}:${value}`
   private async seedAttributes(manager: EntityManager): Promise<Map<string, AttributeValue>> {
     const byKey = new Map<string, AttributeValue>();
     for (const seed of SEED_ATTRIBUTES) {

@@ -1,9 +1,6 @@
 import * as Joi from 'joi';
 
-/**
- * Fail fast: the process refuses to boot if a required environment variable is
- * missing or malformed, instead of surfacing an obscure error at runtime.
- */
+// Validated at boot so a missing/invalid env var fails fast with a clear error.
 export const envValidationSchema = Joi.object({
   NODE_ENV: Joi.string().valid('development', 'production', 'test').default('development'),
   APP_PORT: Joi.number().port().default(3000),

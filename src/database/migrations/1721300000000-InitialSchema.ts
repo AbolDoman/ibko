@@ -1,13 +1,5 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-/**
- * Initial schema for the furniture store.
- *
- * Written by hand (rather than auto-generated) so the DDL is explicit and
- * reviewable: enum types, foreign keys with intentional ON DELETE behaviour,
- * CHECK constraints for invariants (non-negative money/stock, single media
- * owner) and indexes on every filter/foreign-key column.
- */
 export class InitialSchema1721300000000 implements MigrationInterface {
   name = 'InitialSchema1721300000000';
 

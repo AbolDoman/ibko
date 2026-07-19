@@ -1,10 +1,7 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import { Request } from 'express';
 
-/**
- * Reserved query keys that have dedicated meaning and must NOT be treated as
- * dynamic attribute filters.
- */
+// Keys with a dedicated meaning; everything else is a dynamic attribute filter.
 const RESERVED_KEYS = new Set([
   'page',
   'limit',
@@ -18,12 +15,7 @@ const RESERVED_KEYS = new Set([
 
 export type AttributeFilterMap = Record<string, string>;
 
-/**
- * Extracts dynamic attribute filters from the query string — every key that is
- * not a reserved one is interpreted as `attributeCode=value`, e.g.
- * `?color=green&material=velvet`. This is what lets the catalogue gain new
- * filterable attributes with zero code changes.
- */
+// Reads ?color=green&material=velvet into { color: 'green', material: 'velvet' }.
 export const AttributeFilters = createParamDecorator(
   (_data: unknown, ctx: ExecutionContext): AttributeFilterMap => {
     const request = ctx.switchToHttp().getRequest<Request>();

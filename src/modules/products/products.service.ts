@@ -10,10 +10,6 @@ import { ProductQueryDto } from './dto/product-query.dto';
 import { AttributeFilterMap } from './decorators/attribute-filters.decorator';
 import { toProductDetail, toProductListItem } from './products.presenter';
 
-/**
- * Relations needed to render a full product (detail and list share the same
- * loading graph — a page holds 20 items, so this stays cheap).
- */
 const PRODUCT_RELATIONS = {
   category: true,
   media: true,
@@ -36,9 +32,9 @@ export class ProductsService {
   }
 
   async findAll(query: ProductQueryDto, attributeFilters: AttributeFilterMap) {
-    // 1) Resolve the page of matching product ids in the requested order.
-    //    Filtering happens at the variant level via EXISTS, so each product is
-    //    counted once and offset/limit pagination stays correct.
+    // Resolve the ordered page of ids first, then load the graph for those ids.
+    // Filtering with EXISTS keeps each product on a single row so counts and
+    // offset pagination stay correct.
     const baseQuery = this.buildFilteredQuery(query, attributeFilters);
     const total = await baseQuery.clone().getCount();
 
@@ -47,7 +43,6 @@ export class ProductsService {
       return new PaginatedResponse([], total, query.page, query.limit);
     }
 
-    // 2) Hydrate the full graph for just those ids, then restore the DB order.
     const products = await this.productRepository.find({
       where: { id: In(orderedIds) },
       relations: PRODUCT_RELATIONS,
@@ -72,11 +67,8 @@ export class ProductsService {
     return toProductDetail(product, this.currency);
   }
 
-  /**
-   * Builds the WHERE side of the listing query. Every product returned is
-   * active and has at least one active variant that satisfies all variant-level
-   * filters (price, stock, dynamic attributes) simultaneously.
-   */
+  // A product matches when it has at least one active variant that satisfies
+  // every variant-level filter (price, stock, attributes) at the same time.
   private buildFilteredQuery(
     query: ProductQueryDto,
     attributeFilters: AttributeFilterMap,
@@ -90,9 +82,7 @@ export class ProductsService {
       qb.andWhere('category.slug = :categorySlug', { categorySlug: query.category });
     }
 
-    // Correlated EXISTS: a matching, active variant must exist for the product.
-    // Parameters are collected and bound on the outer builder explicitly, since
-    // a sub-query builder does not share the parent's parameter map.
+    // Bind params on the outer builder: the sub-query builder doesn't share it.
     const params: Record<string, unknown> = {};
 
     qb.andWhere((sub) => {

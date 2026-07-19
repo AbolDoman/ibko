@@ -8,14 +8,8 @@ export enum MediaType {
   VIDEO = 'video',
 }
 
-/**
- * A media asset (image or video) attached either to a product or to a specific
- * variant. Only the URL and metadata are stored — real file upload is out of
- * scope per the spec.
- *
- * A CHECK constraint enforces that exactly one owner (product XOR variant) is
- * set, so a media row can never be orphaned or double-owned.
- */
+// Image/video for a product or a single variant. Exactly one owner is set
+// (see the check constraint). URL only, no real upload.
 @Entity('product_media')
 @Check(
   'chk_media_single_owner',
